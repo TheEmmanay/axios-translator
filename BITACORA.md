@@ -94,3 +94,26 @@ Este documento registra las decisiones de diseño adoptadas ante ambigüedades o
   2. Admitir `"en"` como introductor opcional de un complemento nominal (`TemporalPhrase` en `SentenceIR`), elidiéndola al sintetizar Kethari (`SOV`) y Ozh (`VSO`) y exigiendo siempre que el sustantivo núcleo pertenezca al léxico vigente.
 - **Decisión tomada:** Opción 2.
 - **Evidencia y prueba:** Permite expresar tanto *"Nosotros esperaremos seis ciclos"* como *"Nosotros esperaremos en seis ciclos"* (`anul ti-vo lunesh tepime` / `venu bo tho ʔenka sab drüm`) sin inventar partículas inexistentes, mientras sigue rechazando expresiones con sustantivos fuera de dominio como *"Llegaremos en armas"*. Verificado en `tests/exhaustive_stress_test.go` (`TestExhaustiveOptionalPrepEn`).
+
+---
+
+### Decisión 9 — Ambigüedad artículo/clítico en `lo`, `la`, `los`, `las` sin sujeto explícito
+- **Fecha:** 2026-12-03
+- **Problema:** `los`, `la`, `las` y `lo` pueden ser artículo (*"Los mensajes llegaron"*) o pronombre objeto (*"Los vimos"*). Cuando la oración omite el sujeto, el parser los tomaba como artículo y esperaba un sustantivo, por lo que rechazaba *"Ya los escuchamos."*, la frase de la señal desconocida del Día 6.
+- **Opciones consideradas:**
+  1. Tratarlos siempre como artículo (comportamiento anterior; rechaza frases válidas).
+  2. Tratarlos siempre como clítico (rompe *"La nave llegó"*).
+  3. Mirar un token adelante (*lookahead*): si el siguiente token es un verbo y no un sustantivo, es clítico; si no, es artículo.
+- **Decisión tomada:** Opción 3, implementada en `isCliticBeforeVerb` (`internal/pipeline/parser.go`).
+- **Evidencia y prueba:** *"Ya los escuchamos."* → `anul iresh rhuok` / `ʔoka nem tho ʔenka oruvi`; *"Los vimos."* y *"La quieren."* se traducen; *"La nave llegó."* y *"Los mensajes llegaron."* siguen usando el artículo. Verificado en `tests/regression_test.go` (`TestRegressionCliticsAndManana`).
+
+---
+
+### Decisión 10 — Consulta del significado de una palabra en una fecha
+- **Fecha:** 2026-12-03
+- **Problema:** El sistema debe responder *"qué se creía en ese momento que significaba cada palabra"*. El repositorio ya guardaba la vigencia (SCD Tipo 2), pero la CLI solo mostraba el historial completo.
+- **Opciones consideradas:**
+  1. Mostrar siempre todo el historial y dejar que el usuario lo interprete.
+  2. Agregar la forma `palabra <término> en <AAAA-MM-DD>`, que filtra por `valid_from_at <= fecha < valid_to_at`.
+- **Decisión tomada:** Opción 2. La fecha se toma hasta las 23:59:59 UTC de ese día. Además, la forma plegada de *"mañana"* se corrigió a `mañana` (el normalizador conserva la ñ) mediante `migrations/004_fix_manana.sql`, y las migraciones posteriores a la semilla se aplican en orden y de forma idempotente.
+- **Evidencia y prueba:** `axios palabra teka en 2026-03-10` → `tierra`; tras cargar la semana 2, la fecha actual → `territorio reclamado`. Verificado en `tests/regression_test.go` (`TestLexiconMeaningAtDate`).

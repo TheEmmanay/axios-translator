@@ -170,7 +170,7 @@ INSERT INTO spanish_lexical_forms (surface_form, folded_form, category, concept_
 ('ahora', 'ahora', 'adv_time', 'present', '{"tense":"present"}', 0),
 ('hoy', 'hoy', 'adv_time', 'present', '{"tense":"present"}', 0),
 ('después', 'despues', 'adv_time', 'future', '{"tense":"future"}', 0),
-('mañana', 'manana', 'adv_time', 'future', '{"tense":"future"}', 0),
+('mañana', 'mañana', 'adv_time', 'future', '{"tense":"future"}', 0),
 
 -- Interrogativos
 ('qué', 'que', 'interr', 'que', '{}', 1),

@@ -134,6 +134,15 @@ func main() {
 			fmt.Fprintln(os.Stderr, ui.yellow("Uso: axios palabra <término>"))
 			os.Exit(1)
 		}
+		// Forma opcional: axios palabra <término> en <YYYY-MM-DD>
+		if len(args) >= 4 && strings.ToLower(args[len(args)-2]) == "en" {
+			term := strings.Join(args[1:len(args)-2], " ")
+			if err := handleWordAtDate(ctx, repo, ui, term, args[len(args)-1]); err != nil {
+				fmt.Fprintf(os.Stderr, "%s %v\n", ui.red("✗ Error consultando palabra:"), err)
+				os.Exit(1)
+			}
+			return
+		}
 		term := strings.Join(args[1:], " ")
 		if err := handleWordLookup(ctx, repo, ui, term); err != nil {
 			fmt.Fprintf(os.Stderr, "%s %v\n", ui.red("✗ Error consultando palabra:"), err)
@@ -171,6 +180,8 @@ func printUsage(ui cliStyle) {
 	fmt.Println("      Lista el historial auditado de traducciones, correcciones y validaciones.")
 	fmt.Printf("  %s\n", ui.green("axios palabra <término>"))
 	fmt.Println("      Muestra el significado vigente, evolución temporal (SCD Tipo 2) y señales.")
+	fmt.Printf("  %s\n", ui.green("axios palabra <término> en <YYYY-MM-DD>"))
+	fmt.Println("      Responde qué significaba el término en esa fecha.")
 	fmt.Printf("  %s\n", ui.green("axios retrotraducir <kethari|ozh> \"<frase>\""))
 	fmt.Println("      Reconstruye al español una transmisión válida en Kethari u Ozh.")
 	fmt.Printf("  %s\n", ui.green("axios ayuda"))
@@ -448,6 +459,45 @@ func handleWordLookup(ctx context.Context, repo *db.Repository, ui cliStyle, ter
 		fmt.Printf("  %s %s => %s\n",
 			ui.blue(fmt.Sprintf("[Señal Día %d | %s]", s.DayNum, s.Voice)),
 			s.Transcription, ui.dim(s.DecoderOutput))
+	}
+	fmt.Println(ui.cyan("└" + bar + "┘"))
+	return nil
+}
+
+// handleWordAtDate responde qué significaba un término en una fecha dada,
+// usando las columnas de vigencia SCD Tipo 2 (valid_from_at / valid_to_at).
+func handleWordAtDate(ctx context.Context, repo *db.Repository, ui cliStyle, term string, date string) error {
+	if _, err := time.Parse("2006-01-02", date); err != nil {
+		return fmt.Errorf("fecha inválida %q: use el formato AAAA-MM-DD", date)
+	}
+	// Fin del día en UTC, para incluir todo lo que estuvo vigente durante esa fecha.
+	isoDate := date + "T23:59:59Z"
+	entries, err := repo.LookupLexiconAtDate(ctx, term, isoDate)
+	if err != nil {
+		return err
+	}
+	bar := strings.Repeat("─", 66)
+	fmt.Println(ui.cyan("┌" + bar + "┐"))
+	fmt.Printf("  %s %s %s %s\n", ui.bold("SIGNIFICADO DE"), ui.cyan(fmt.Sprintf("%q", term)), ui.bold("EL"), ui.cyan(date))
+	fmt.Println(ui.cyan("├" + bar + "┤"))
+	if len(entries) == 0 {
+		fmt.Println("  En esa fecha el término no tenía significado registrado.")
+	}
+	for _, e := range entries {
+		k := ui.dim("<sin término>")
+		if e.KethariTerm != nil {
+			k = ui.bold(*e.KethariTerm)
+		}
+		o := ui.dim("<sin término>")
+		if e.OzhTerm != nil {
+			o = ui.bold(*e.OzhTerm)
+		}
+		hasta := "vigente hoy"
+		if e.ValidToAt != nil {
+			hasta = "hasta " + *e.ValidToAt
+		}
+		fmt.Printf("  [v%s | desde %s, %s] Español=%s | Kethari=%s | Ozh=%s\n",
+			e.VersionTag, e.ValidFromAt, hasta, ui.bold(e.SpanishCanonical), k, o)
 	}
 	fmt.Println(ui.cyan("└" + bar + "┘"))
 	return nil

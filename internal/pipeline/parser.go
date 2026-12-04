@@ -265,7 +265,7 @@ func (p *Parser) parseClausula(kind SentenceType, interr *InterrogativeIR) (*Sen
 	}
 
 	var preNP *NounPhraseIR
-	if p.canStartNP() && !p.isVerbStart() {
+	if p.canStartNP() && !p.isVerbStart() && !p.isCliticBeforeVerb() {
 		np, err := p.parseSintagmaNP(&negated)
 		if err != nil {
 			return nil, err
@@ -366,6 +366,23 @@ func (p *Parser) isVerbStart() bool {
 		return false
 	}
 	return len(p.verbAna.AnalyzeWord(tok)) > 0
+}
+
+// isCliticBeforeVerb resuelve la ambigüedad artículo/clítico de "lo, la, los, las":
+// si la palabra puede ser clítico y el token siguiente es un verbo (no un sustantivo),
+// se trata como pronombre objeto ("Ya los escuchamos", "Los vimos") y no como artículo.
+func (p *Parser) isCliticBeforeVerb() bool {
+	if _, ok := p.hasCategory(p.peek(), "clitic"); !ok {
+		return false
+	}
+	next := p.peekAt(1)
+	if next.Type != TokWord {
+		return false
+	}
+	if len(p.formsFor(next)) > 0 {
+		return false
+	}
+	return len(p.verbAna.AnalyzeWord(next)) > 0
 }
 
 func (p *Parser) canStartNP() bool {
