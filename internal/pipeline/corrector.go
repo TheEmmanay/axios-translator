@@ -194,6 +194,9 @@ func CorrectTokens(
                     isBetter = true
                 } else if strings.HasSuffix(tok.Folded, "rn") && strings.HasSuffix(cand.Folded, "ran") && !strings.HasSuffix(bestCand.Folded, "ran") {
                     isBetter = true
+                } else if strings.HasPrefix(cand.Folded, tok.Folded) && !strings.HasPrefix(bestCand.Folded, tok.Folded) {
+                    // Letras omitidas al final (error frecuente: "ustede" → "ustedes", no "usted").
+                    isBetter = true
                 }
             }
             if isBetter {

@@ -60,3 +60,24 @@ func TestLexiconMeaningAtDate(t *testing.T) {
 		t.Errorf("después de v0.8 'teka' debía significar 'territorio reclamado', obtenido %+v", after)
 	}
 }
+
+// Errores reportados en pruebas manuales:
+//   - "ustede" se corregía a "usted" (empate) y terminaba como objeto de "venir"
+//   - un verbo intransitivo aceptaba un objeto que no concuerda
+func TestRegressionTruncatedTypoAndIntransitive(t *testing.T) {
+	repo, cleanup := setupTestEnv(t, true, false)
+	defer cleanup()
+	ctx := context.Background()
+
+	kOut, kOK, _, oOut, oOK, _ := runFullPipeline(t, ctx, repo, "¿Cuándo vendrán ustede?")
+	if !kOK || kOut != "kom ulesh vinime ka" || !oOK || oOut != "venu ʔasur mar shavi wem" {
+		t.Errorf("ustede: got K=%q(%v) O=%q(%v)", kOut, kOK, oOut, oOK)
+	}
+
+	for _, in := range []string{"¿Cuándo vendrán tú?", "Ellos llegan usted."} {
+		kOut, kOK, _, oOut, oOK, _ := runFullPipeline(t, ctx, repo, in)
+		if kOK || oOK {
+			t.Errorf("%q debía bloquearse (intransitivo con objeto), got K=%q O=%q", in, kOut, oOut)
+		}
+	}
+}

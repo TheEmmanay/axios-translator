@@ -117,3 +117,15 @@ Este documento registra las decisiones de diseño adoptadas ante ambigüedades o
   2. Agregar la forma `palabra <término> en <AAAA-MM-DD>`, que filtra por `valid_from_at <= fecha < valid_to_at`.
 - **Decisión tomada:** Opción 2. La fecha se toma hasta las 23:59:59 UTC de ese día. Además, la forma plegada de *"mañana"* se corrigió a `mañana` (el normalizador conserva la ñ) mediante `migrations/004_fix_manana.sql`, y las migraciones posteriores a la semilla se aplican en orden y de forma idempotente.
 - **Evidencia y prueba:** `axios palabra teka en 2026-03-10` → `tierra`; tras cargar la semana 2, la fecha actual → `territorio reclamado`. Verificado en `tests/regression_test.go` (`TestLexiconMeaningAtDate`).
+
+---
+
+### Decisión 11 — Desempate por letras omitidas y verbos intransitivos con objeto
+- **Fecha:** 2026-12-04
+- **Problema:** En pruebas manuales, *"¿Cuándo vendrán ustede?"* producía `kom ulesh ul vinime ka`. El corrector tenía un empate de distancia 1 entre `usted` y `ustedes` y elegía `usted`; luego el parser aceptaba `usted` como objeto de *venir*, que es intransitivo. Además, *"hol mundo"* daba el mensaje confuso *se encontró ""* al llegar al final sin verbo.
+- **Opciones consideradas:**
+  1. Dejar el empate al orden del vocabulario (produce traducciones sin sentido).
+  2. En empate, preferir el candidato que empieza con la palabra escrita (el usuario omitió letras al final, error muy frecuente, por ejemplo la *s* final).
+  3. Rechazar en el parser un objeto directo con verbos marcados `"transitive": false` en el léxico (venir, llegar, hablar).
+- **Decisión tomada:** Opciones 2 y 3 juntas. El desempate está en `CorrectTokens` (`corrector.go`) y la validación en `resolveClause` (`parser.go`), usando el metadato `transitive` que ya existía en SQLite. El mensaje de fin de oración ahora dice *la oración terminó sin un verbo conjugado*.
+- **Evidencia y prueba:** *"¿Cuándo vendrán ustede?"* → `ustede → ustedes`, `kom ulesh vinime ka` / `venu ʔasur mar shavi wem`. *"¿Cuándo vendrán tú?"* y *"Ellos llegan usted."* se bloquean con explicación. Las correcciones previas (`keremos`, `pas`, `kuando`, `bienen`, `sinco`, `siclos`) no cambian. Verificado en `tests/regression_test.go` (`TestRegressionTruncatedTypoAndIntransitive`).
