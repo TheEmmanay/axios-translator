@@ -72,6 +72,9 @@ Comprueba cómo `teka` pasa de significar `"tierra"` a `"territorio reclamado"` 
 # Evolución histórica (SCD Tipo 2) y señales donde aparece un término
 ./axios palabra teka
 
+# Qué significaba una palabra en una fecha concreta (SCD Tipo 2)
+./axios palabra teka en 2026-03-10
+
 # Historial completo o filtrado por fecha ISO
 ./axios historial
 ./axios historial desde 2026-03-01

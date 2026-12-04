@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 
 	_ "modernc.org/sqlite"
 )
@@ -78,10 +79,24 @@ func ensureMigrated(ctx context.Context, sqlDB *sql.DB, migrationsDir string) er
 		}
 	}
 
-	prepEnPath := filepath.Join(migrationsDir, "003_prep_en.sql")
-	if prepEnBytes, err := os.ReadFile(prepEnPath); err == nil {
-		if _, execErr := sqlDB.ExecContext(ctx, string(prepEnBytes)); execErr != nil {
-			return fmt.Errorf("ejecutando migración 003_prep_en.sql: %w", execErr)
+	// Migraciones evolutivas (003, 004, ...): se aplican en orden alfabético en cada
+	// arranque, por eso cada una debe ser idempotente (ON CONFLICT, UPDATE, IF NOT EXISTS).
+	evolutive, err := filepath.Glob(filepath.Join(migrationsDir, "*.sql"))
+	if err != nil {
+		return fmt.Errorf("listando migraciones: %w", err)
+	}
+	sort.Strings(evolutive)
+	for _, path := range evolutive {
+		name := filepath.Base(path)
+		if name == "001_schema.sql" || name == "002_seed_v07.sql" {
+			continue
+		}
+		migBytes, err := os.ReadFile(path)
+		if err != nil {
+			return fmt.Errorf("leyendo %s: %w", name, err)
+		}
+		if _, execErr := sqlDB.ExecContext(ctx, string(migBytes)); execErr != nil {
+			return fmt.Errorf("ejecutando migración %s: %w", name, execErr)
 		}
 	}
 
