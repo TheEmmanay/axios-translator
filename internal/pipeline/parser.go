@@ -465,6 +465,9 @@ func (p *Parser) parseGrupoVerbal() ([]VerbCandidate, error) {
 	tok := p.peek()
 	cands := p.verbAna.AnalyzeWord(tok)
 	if len(cands) == 0 {
+		if tok.Type == TokEOF {
+			return nil, fmt.Errorf("la oración terminó sin un verbo conjugado (posición %d)", tok.StartPos)
+		}
 		return nil, fmt.Errorf("se esperaba un verbo conjugado en posición %d, se encontró %q", tok.StartPos, tok.Lexeme)
 	}
 
@@ -627,6 +630,9 @@ func (p *Parser) resolveClause(
 
 	if preNP != nil {
 		subject = preNP
+		if !isTransitive && len(postNPs) > 0 {
+			return nil, fmt.Errorf("el verbo %q no admite objeto directo", verb.Lemma)
+		}
 		if len(postNPs) > 0 {
 			object = postNPs[0]
 		} else if len(postPrepANPs) > 0 {
@@ -676,6 +682,11 @@ func (p *Parser) resolveClause(
 				object = cliticNP
 			}
 		} else {
+			// Un verbo intransitivo (venir, llegar, hablar) no admite objeto directo: si el
+			// sintagma posverbal tampoco concuerda como sujeto, la oración es agramatical.
+			if !isTransitive && len(postNPs) > 0 {
+				return nil, fmt.Errorf("el verbo %q no admite objeto directo y el sintagma posverbal no concuerda con él como sujeto (%s%s)", verb.Lemma, postNPs[0].Person, postNPs[0].Number)
+			}
 			subject = p.reconstructOmittedSubject(kind, verb)
 			if len(postNPs) > 0 {
 				object = postNPs[0]
