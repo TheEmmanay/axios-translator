@@ -4,10 +4,10 @@ Traductor simbólico determinista de español a **Kethari** y **Ozh** desarrolla
 
 ---
 ## integrantes
-# Emanuel Gómez Franco 
-# Juan David Marin Gómez 
-# Jhonatan Alejandro Galindo Castañeda 
-# Luis Felipe Gonzalez lopez
+### Emanuel Gómez Franco 
+### Juan David Marin Gómez 
+### Jhonatan Alejandro Galindo Castañeda 
+### Luis Felipe Gonzalez lopez
 ---
 
 ## Características técnicas
