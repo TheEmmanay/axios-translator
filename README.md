@@ -3,6 +3,12 @@
 Traductor simbólico determinista de español a **Kethari** y **Ozh** desarrollado en **Go** para la asignatura *Procesadores de Lenguaje* (Universidad Autónoma de Manizales).
 
 ---
+##integrantes
+#Emanuel Gómez Franco 
+#Juan David Marin Gómez 
+#Jhonatan Alejandro Galindo Castañeda 
+#Luis Felipe Gonzalez lopez
+---
 
 ## Características técnicas
 - **Cero dependencias externas de NLP o generadores**: Todo el análisis léxico (AFD sobre `[]rune`), corrección ortográfica (distancia de Levenshtein con equivalencia fonográfica española `k`/`qu`), análisis morfológico verbal, análisis sintáctico descendente recursivo (BNF), representación intermedia (`SentenceIR`), generación y validación independiente están escritos desde cero en Go estándar.
