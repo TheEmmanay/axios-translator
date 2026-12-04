@@ -5,7 +5,7 @@ Este documento registra las decisiones de diseño adoptadas ante ambigüedades o
 ---
 
 ### Decisión 1 — Distinción de clusividad entre `anul` y `anir` ("nosotros")
-- **Fecha:** Semana 1 (2026-03-05)
+- **Fecha:** Semana 1 (2026-11-12)
 - **Problema:** El manual v0.7 lista dos formas en Kethari para "nosotros" (`anul` y `anir`), señalando en la sección 3.5 que el equipo lingüístico no ha llegado a un acuerdo sobre su diferencia.
 - **Opciones consideradas:**
   1. Elegir `anul` o `anir` aleatoriamente.
@@ -17,7 +17,7 @@ Este documento registra las decisiones de diseño adoptadas ante ambigüedades o
 ---
 
 ### Decisión 2 — Selección de la partícula evidencial obligatoria en Ozh (`zi`, `mar`, `tho`)
-- **Fecha:** Semana 1 (2026-03-07)
+- **Fecha:** Semana 1 (2026-11-17)
 - **Problema:** La gramática de Ozh exige colocar justo después del verbo una de tres partículas (`zi` = lo vimos, `mar` = nos lo dijeron, `tho` = lo deducimos), pero el español no posee morfemas evidenciales obligatorios.
 - **Opciones consideradas:**
   1. Fijar siempre `tho` en todas las oraciones.
@@ -28,7 +28,7 @@ Este documento registra las decisiones de diseño adoptadas ante ambigüedades o
 ---
 
 ### Decisión 3 — Resolución de sujeto omitido en 3ª persona plural (`¿Cuándo llegan?`)
-- **Fecha:** Semana 1 (2026-03-09)
+- **Fecha:** Semana 1 (2026-11-19)
 - **Problema:** En español, las formas verbales de 3ª persona plural (`llegan`, `vienen`, `quieren`) son idénticas para *ellos/ellas* y para *ustedes*. Cuando el sujeto se omite en una pregunta (ej. *"¿Cuándo llegan?"*), se requiere determinar si va dirigida a `ustedes` (`ulesh`/`shavi`) o se refiere a `ellos` (`iresh`/`oruvi`).
 - **Opciones consideradas:**
   1. Mapear siempre la 3ª persona plural omitida a `ellos` (`iresh`/`oruvi`).
@@ -39,7 +39,7 @@ Este documento registra las decisiones de diseño adoptadas ante ambigüedades o
 ---
 
 ### Decisión 4 — Sistema numérico posicional en base 6 para Kethari
-- **Fecha:** Semana 2 (2026-03-12)
+- **Fecha:** Semana 2 (2026-11-21)
 - **Problema:** La tabla 3.2 del manual v0.7 solo lista dígitos del 0 al 5 en Kethari (`vo`, `ti`, `ra`, `sel`, `mok`, `pai`), y la sección 3.5 indica que no se encontraron palabras para 6, 7, 8 ni 9.
 - **Opciones consideradas:**
   1. Rechazar cualquier cantidad mayor a 5 en Kethari.
@@ -54,7 +54,7 @@ Este documento registra las decisiones de diseño adoptadas ante ambigüedades o
 ---
 
 ### Decisión 5 — Tratamiento de `un` / `una` frente a `uno` (artículo indefinido vs numeral)
-- **Fecha:** Semana 2 (2026-03-14)
+- **Fecha:** Semana 2 (2026-11-24)
 - **Problema:** Ni Kethari ni Ozh poseen artículos. En español, `un` y `una` funcionan normalmente como artículos indefinidos (*"Enviar un mensaje"*), pero tras centenas o millares actúan como componente numérico (*"ciento un ciclos"*).
 - **Opciones consideradas:**
   1. Traducir siempre `un`/`una` como el dígito `1` (`ti` / `ois`).
@@ -65,7 +65,7 @@ Este documento registra las decisiones de diseño adoptadas ante ambigüedades o
 ---
 
 ### Decisión 6 — Desambiguación de homógrafos temporales (`-amos` / `-imos`)
-- **Fecha:** Semana 2 (2026-03-16)
+- **Fecha:** Semana 2 (2026-11-26)
 - **Problema:** En español, las formas de 1ª persona plural de los verbos en `-ar` e `-ir` (`enviamos`, `llegamos`, `hablamos`, `escuchamos`, `esperamos`, `visitamos`) son idénticas en presente y en pretérito perfecto simple.
 - **Opciones consideradas:**
   1. Asumir siempre pasado.
@@ -76,7 +76,7 @@ Este documento registra las decisiones de diseño adoptadas ante ambigüedades o
 ---
 
 ### Decisión 7 — Gestión de correcciones semánticas entre semanas (`teka` en v0.8)
-- **Fecha:** Semana 3 (2026-03-19)
+- **Fecha:** Semana 3 (2026-11-27)
 - **Problema:** En `senales_semana2.txt`, la directiva `CORRECCION|kethari|teka|tierra|territorio reclamado` redefine el significado de `teka` en Kethari, dejando al concepto `tierra` sin palabra asignada en Kethari y al nuevo concepto `territorio reclamado` sin palabra en Ozh.
 - **Opciones consideradas:**
   1. Sobrescribir la tabla perdiendo el significado histórico de v0.7 o inventar un sinónimo aproximado.
@@ -87,7 +87,7 @@ Este documento registra las decisiones de diseño adoptadas ante ambigüedades o
 ---
 
 ### Decisión 8 — Preposición temporal/locativa opcional `"en"` ante sintagmas nominales
-- **Fecha:** Semana 3 (2026-03-21)
+- **Fecha:** Semana 3 (2026-11-28)
 - **Problema:** En español es natural expresar intervalos temporales o ubicaciones mediante la preposición `"en"` (*"Nosotros esperaremos en seis ciclos"*, *"Llegarán en quince ciclos"*, *"En 2 ciclos vendrán"*), mientras que ni Kethari ni Ozh poseen preposiciones en el manual v0.7/v0.8.
 - **Opciones consideradas:**
   1. Rechazar toda oración que contenga la preposición `"en"`.
