@@ -3,11 +3,11 @@
 Traductor simbólico determinista de español a **Kethari** y **Ozh** desarrollado en **Go** para la asignatura *Procesadores de Lenguaje* (Universidad Autónoma de Manizales).
 
 ---
-##integrantes
-#Emanuel Gómez Franco 
-#Juan David Marin Gómez 
-#Jhonatan Alejandro Galindo Castañeda 
-#Luis Felipe Gonzalez lopez
+## integrantes
+# Emanuel Gómez Franco 
+# Juan David Marin Gómez 
+# Jhonatan Alejandro Galindo Castañeda 
+# Luis Felipe Gonzalez lopez
 ---
 
 ## Características técnicas
